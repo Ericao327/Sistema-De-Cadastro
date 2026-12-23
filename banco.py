@@ -14,6 +14,7 @@ def _conectar(banco=config.DB_NAME, **opcoes):
         **opcoes,
     )
 
+# noinspection SqlNoDataSourceInspection
 def inicializar():
     with _conectar("postgres", autocommit=True) as conn:
         existe = conn.execute(
@@ -38,6 +39,7 @@ def inicializar():
             """
         )
 
+# noinspection SqlNoDataSourceInspection
 def inserir_usuario(nome, email, senha_hash):
     with _conectar() as conn:
         conn.execute(
@@ -45,12 +47,14 @@ def inserir_usuario(nome, email, senha_hash):
             (nome, email, senha_hash),
         )
 
+# noinspection SqlNoDataSourceInspection
 def buscar_por_email(email):
     with _conectar(row_factory=dict_row) as conn:
         return conn.execute(
             "SELECT * FROM usuarios WHERE email = %s", (email,)
         ).fetchone()
 
+# noinspection SqlNoDataSourceInspection
 def atualizar_usuario(usuario_id, nome, email, senha_hash):
     with _conectar() as conn:
         conn.execute(
@@ -62,6 +66,7 @@ def atualizar_usuario(usuario_id, nome, email, senha_hash):
             (nome, email, senha_hash, usuario_id),
         )
 
+# noinspection SqlNoDataSourceInspection
 def excluir_usuario(usuario_id):
     with _conectar() as conn:
         conn.execute("DELETE FROM usuarios WHERE id = %s", (usuario_id,))

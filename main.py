@@ -25,7 +25,7 @@ def validar(nome, email):
     return True
 
 def pedir_nova_senha():
-    senha = ler_senha("Senha (mínimo 8 caracrteres) : ")
+    senha = ler_senha("Senha (mínimo 8 caracteres): ")
     if len(senha) < 8:
         print("Senha muito curta.")
         return None
