@@ -2,6 +2,11 @@ import re
 import sys
 from getpass import getpass
 
+import psycopg
+
+import banco
+from seguranca import gerar_hash, verificar_senha
+
 def ler_senha(mensagem):
     if sys.stdin.isatty():
         return getpass(mensagem)
