@@ -38,6 +38,13 @@ def inicializar():
             )
             """
         )
+        conn.execute(
+            """
+            ALTER TABLE usuarios
+              ADD COLUMN IF NOT EXISTS tentativas_falhas INTEGER NOT NULL DEFAULT 0,
+              ADD COLUMN IF NOT EXISTS bloqueado_ate TIMESTAMPTZ
+            """
+        )
 
 # noinspection SqlNoDataSourceInspection
 def inserir_usuario(nome, email, senha_hash):
