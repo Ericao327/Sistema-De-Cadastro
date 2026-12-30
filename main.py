@@ -1,6 +1,7 @@
 import re
 import sys
 from getpass import getpass
+from datetime import datetime, timezone
 
 import psycopg
 
@@ -54,10 +55,31 @@ def login():
     email = input("E-mail: ").strip().lower()
     senha = ler_senha("Senha: ")
     usuario = banco.buscar_por_email(email)
-    if usuario and verificar_senha(senha, usuario["senha_hash"]):
+
+    if usuario is None:
+        print("E-mail ou senha incorretos.")
+        return None
+
+    bloqueado_ate = usuario["bloqueado_ate"]
+    if bloqueado_ate:
+        agora = datetime.now(timezone.utc)
+        if bloqueado_ate > agora:
+            minutos = int((bloqueado_ate - agora).total_seconds() // 60) + 1
+            print(f"Conta bloqueada por excesso de tentativas. Tente novamente em {minutos} minuto(s).")
+            return None
+        banco.resetar_tentativas(usuario["id"])  # o bloqueio expirou
+
+    if verificar_senha(senha, usuario["senha_hash"]):
+        banco.resetar_tentativas(usuario["id"])
         print(f"Bem-vindo(a), {usuario['nome']}!")
         return usuario
-    print("E-mail ou senha incorretos.")
+
+    resultado = banco.registrar_falha_login(usuario["id"])
+    if resultado["bloqueado_ate"] and resultado["tentativas_falhas"] >= banco.MAX_TENTATIVAS:
+        print(f"Senha incorreta. Conta bloqueada por {banco.MINUTOS_BLOQUEIO} minutos.")
+    else:
+        restantes = banco.MAX_TENTATIVAS - resultado["tentativas_falhas"]
+        print(f"E-mail ou senha incorretos. Restam {restantes} tentativa(s).")
     return None
 
 
